@@ -41,6 +41,9 @@
 # ---------- How words are spoken ----------
 # say <word> = <how to say it>
 say AoE = A-O-E
+say Tudylee = 2dee
+say Ragnarvaldr = Ragnar
+say Mordred = Mord
 
 # ---------- Twintania ----------
 pull 3.5                    | Plummet
@@ -103,7 +106,7 @@ special fire3               | {took2} out
 special fire4               | Fire in
 special fire4               | {took3} avoid
 # Nael's dive spots (marks + dive lines only): what to say for each direction
-naeldir N=12 NE=B E=C SE=7 S=6 SW=5 W=D NW=A
+naeldir N=12 NE=B E=C SE=5 S=6 SW=7 W=D NW=A
 # special marksearly: the same dive spots, said as soon as the 5 dragons appear (right at Bahamut's Favor cast)
 special marksearly          | Marks {dir1}, {dir2}, {dir3}
 special marksearly          | Third dive {wide}
@@ -129,6 +132,8 @@ cast 26B2                   | Twister
 special bahadive            | {dir} dive
 marker 0028 gather          | Earthshaker on {names}
 marker 0027 gather          | Megaflare on {names}
+# special towerdps: Blackfire trio, the party's DPS without a Megaflare marker (12/07).  {names}
+special towerdps            | Tower DPS: {names}
 # special blackfire: Blackfire, where Nael is.  {dir}
 special blackfire           | Nael is {dir}
 # special heavensfall: Heavensfall, Nael's spot.  {side} = left / middle / right
@@ -152,6 +157,6 @@ cast 26ED                   | Spread, enrage
 # ============================================================================
 #  SPECIAL list (built into the plugin):
 #    twister phase puddles nexthatchfire nexthatchtwister doom cleanse fire1 fire2 fire3 fire4 marksearly marks dive
-#    bahadive blackfire heavensfall octet octetrun twinbait octetmega exaflare
+#    bahadive towerdps blackfire heavensfall octet octetrun twinbait octetmega exaflare
 #  A special with no line here (or with # in front) is silent.
 # ============================================================================

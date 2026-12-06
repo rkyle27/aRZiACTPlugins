@@ -72,6 +72,25 @@ namespace UCoBTTS
         string fileMessage = "";
         double perLetter = 0.07;   // seconds of speech per letter (estimate)
         double gapAfter = 0.3;     // pause after each callout
+        // (12/07) owner: "Can you make it so version updates depends on impact of the change? I wanna see what version actually im using
+        // versus latest build." -> "A." (no label).  3rd number = fixes / small adjustments, 2nd = big updates, 1st = only when the owner
+        // says (Claude ACT\RULES.md).  The tab shows this running version and the one written in the .cs file in the Plugins folder.
+        const string PluginVersion = "1.0.1";      // (12/07 00:20) owner: "EVERYTHING ON NEXT BUILD IS 1.0.1"
+        string pluginPath = "";
+        string fileVersion = "";
+        DateTime fileVersionAt = DateTime.MinValue;
+        Label lblVersion;
+        bool sayThunder = true;   // (12/06 21:33) owner: "A checkbox to say who got thunder" / "Unticked wont call who got thunder"
+        // (12/07) owner: checkboxes in 3 boxes side by side - Nael Phase / Quickmarch trio / Blackfire trio (all ticked = as before)
+        bool sayCleanse = true;        // Nael Phase: "Cleanse {num}, {player}" (Doom 1/2/3 still said)
+        bool sayBahaDive = true;       // Quickmarch: "{dir} dive"
+        bool sayMegaflare = true;      // Quickmarch: "Megaflare on {names}"
+        bool sayTowerDps = true;       // Blackfire: "Tower DPS: {names}" = the DPS without a Megaflare marker (12/07 00:12 owner: Blackfire, not Quickmarch)
+        bool sayHealerShaker = true;   // Quickmarch: healers named in "Earthshaker on {names}" (unticked = DPS only)
+        bool sayNaelBlackfire = true;  // Blackfire: "Nael is {dir}"
+        bool sayMegaBlackfire = true;  // (12/07 00:18) owner: "checkbox for megaflare on blackfire trio" - "Megaflare on {names}" in Blackfire
+        Dictionary<string, int> jobByName = new Dictionary<string, int>();   // (12/07) players' jobs (03 AddCombatant), by full name
+        bool towerCalled;
 
         // ------------------------------------------------------------------
         //  Engine
@@ -174,7 +193,7 @@ namespace UCoBTTS
             try
             {
                 ActPluginData me = ActGlobals.oFormActMain.PluginGetSelfData(this);
-                if (me != null && me.pluginFile != null) folder = me.pluginFile.DirectoryName;
+                if (me != null && me.pluginFile != null) { folder = me.pluginFile.DirectoryName; pluginPath = me.pluginFile.FullName; }
             }
             catch { }
             if (string.IsNullOrEmpty(folder)) folder = Path.GetDirectoryName(Application.ExecutablePath);
@@ -231,6 +250,10 @@ namespace UCoBTTS
             lblFile = new Label(); lblFile.AutoSize = true; lblFile.Location = new Point(10, y);
             this.Controls.Add(lblFile); y += 22;
 
+            lblVersion = new Label(); lblVersion.AutoSize = true; lblVersion.Location = new Point(10, y);      // (12/07) running vs latest
+            lblVersion.Text = "Version: " + PluginVersion;
+            this.Controls.Add(lblVersion); y += 22;
+
             lblState = new Label(); lblState.AutoSize = true; lblState.Location = new Point(10, y);
             this.Controls.Add(lblState); y += 30;
 
@@ -270,6 +293,22 @@ namespace UCoBTTS
             this.Controls.Add(nudGap);
             y += 28;
 
+            // (12/07) owner: "Quickmarch trio section ... Add blackfire trio section. Thunder and cleanse to "Nael Phase" section. Make the
+            // sections boxes line up next to each other" - 3 boxes side by side; every box ticked = as before
+            GroupBox gNael = Box("Nael Phase", 10, y);
+            AddChk(gNael, 0, "Say who got thunder", sayThunder, delegate(bool v) { sayThunder = v; });
+            AddChk(gNael, 1, "Say cleanses (Doom 1/2/3 always)", sayCleanse, delegate(bool v) { sayCleanse = v; });
+            GroupBox gQuick = Box("Quickmarch trio", 260, y);
+            AddChk(gQuick, 0, "Say Bahamut's dive", sayBahaDive, delegate(bool v) { sayBahaDive = v; });
+            AddChk(gQuick, 1, "Say Megaflares", sayMegaflare, delegate(bool v) { sayMegaflare = v; });
+            AddChk(gQuick, 2, "Say healers with Earthshaker", sayHealerShaker, delegate(bool v) { sayHealerShaker = v; });
+            GroupBox gBlack = Box("Blackfire trio", 510, y);
+            AddChk(gBlack, 0, "Say where Nael is", sayNaelBlackfire, delegate(bool v) { sayNaelBlackfire = v; });
+            // (12/07 00:12) owner: "where is the check box for dps who didnt have megaflares ... for blackfire trio?" - moved here
+            AddChk(gBlack, 1, "Say tower DPS (no Megaflare)", sayTowerDps, delegate(bool v) { sayTowerDps = v; });
+            AddChk(gBlack, 2, "Say Megaflares", sayMegaBlackfire, delegate(bool v) { sayMegaBlackfire = v; });      // (12/07 00:18)
+            y += 128;
+
             Label l3 = new Label();
             l3.Text = "The next callout starts after: letters x length per letter + pause.  If callouts still overlap, raise the length per letter.";
             l3.AutoSize = true; l3.Location = new Point(10, y + 3);
@@ -292,6 +331,40 @@ namespace UCoBTTS
             RefreshUi();
         }
 
+        // (12/07) the checkbox boxes
+        delegate void BoolSet(bool v);
+        GroupBox Box(string text, int x, int y)
+        {
+            GroupBox g = new GroupBox(); g.Text = text; g.Location = new Point(x, y); g.Size = new Size(240, 122);
+            this.Controls.Add(g);
+            return g;
+        }
+        void AddChk(GroupBox g, int row, string text, bool on, BoolSet set)
+        {
+            CheckBox c = new CheckBox(); c.Text = text; c.AutoSize = true; c.Location = new Point(10, 20 + row * 24); c.Checked = on;
+            c.CheckedChanged += delegate { set(c.Checked); SaveSettings(); };
+            g.Controls.Add(c);
+        }
+
+        // (12/07) the PluginVersion written in the plugin's .cs file on disk ("" = not found)
+        string ReadFileVersion()
+        {
+            try
+            {
+                if (pluginPath.Length == 0 || !File.Exists(pluginPath)) return "";
+                foreach (string line in File.ReadAllLines(pluginPath))
+                {
+                    int i = line.IndexOf("const string PluginVersion = \"");
+                    if (i < 0) continue;
+                    int a = i + "const string PluginVersion = \"".Length;
+                    int b = line.IndexOf('"', a);
+                    if (b > a) return line.Substring(a, b - a);
+                }
+            }
+            catch { }
+            return "";
+        }
+
         void RefreshUi()
         {
             try
@@ -308,6 +381,16 @@ namespace UCoBTTS
                 lblSource.Text = src + "   |   lines from FFXIV plugin: " + linesFromPlugin + ", from ACT: " + linesFromAct +
                                  "   |   Nael quote lines: " + c266 + ", spawn lines: " + c261 + ", position lines: " + c271;
                 lblFile.Text = "Callout file: " + calloutPath + "   (" + fileMessage + ")";
+                // (12/07) the version written in the .cs in the Plugins folder (read every 10 s)
+                if ((DateTime.Now - fileVersionAt).TotalSeconds >= 10)
+                {
+                    fileVersionAt = DateTime.Now;
+                    fileVersion = ReadFileVersion();
+                }
+                if (fileVersion.Length == 0 || fileVersion == PluginVersion)
+                    lblVersion.Text = "Version: " + PluginVersion + (fileVersion.Length > 0 ? " (latest)" : "");
+                else
+                    lblVersion.Text = "Version: " + PluginVersion + " (running) - latest build: " + fileVersion + " - untick and re-tick UCoBTTS.cs to update";
                 lblState.Text = "In UCoB: " + (inZone ? "yes" : "no") + "   |   Pull running: " + (inPull ? "yes" : "no") +
                                 "   |   Waiting to be spoken: " + QueueLength();
                 List<string> copy;
@@ -339,6 +422,14 @@ namespace UCoBTTS
                     if (!double.TryParse(kv[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v)) continue;
                     if (kv[0].Trim() == "perLetter") perLetter = Math.Max(0.01, Math.Min(0.5, v));
                     if (kv[0].Trim() == "gap") gapAfter = Math.Max(0, Math.Min(5, v));
+                    if (kv[0].Trim() == "thunder") sayThunder = v != 0;
+                    if (kv[0].Trim() == "cleanse") sayCleanse = v != 0;
+                    if (kv[0].Trim() == "bahadive") sayBahaDive = v != 0;
+                    if (kv[0].Trim() == "megaflare") sayMegaflare = v != 0;
+                    if (kv[0].Trim() == "towerdps") sayTowerDps = v != 0;
+                    if (kv[0].Trim() == "healershaker") sayHealerShaker = v != 0;
+                    if (kv[0].Trim() == "blackfirenael") sayNaelBlackfire = v != 0;
+                    if (kv[0].Trim() == "blackfiremega") sayMegaBlackfire = v != 0;
                 }
             }
             catch { }
@@ -350,7 +441,15 @@ namespace UCoBTTS
             {
                 File.WriteAllText(settingsPath,
                     "perLetter=" + perLetter.ToString(CultureInfo.InvariantCulture) + "\r\n" +
-                    "gap=" + gapAfter.ToString(CultureInfo.InvariantCulture) + "\r\n");
+                    "gap=" + gapAfter.ToString(CultureInfo.InvariantCulture) + "\r\n" +
+                    "thunder=" + (sayThunder ? "1" : "0") + "\r\n" +
+                    "cleanse=" + (sayCleanse ? "1" : "0") + "\r\n" +
+                    "bahadive=" + (sayBahaDive ? "1" : "0") + "\r\n" +
+                    "megaflare=" + (sayMegaflare ? "1" : "0") + "\r\n" +
+                    "towerdps=" + (sayTowerDps ? "1" : "0") + "\r\n" +
+                    "healershaker=" + (sayHealerShaker ? "1" : "0") + "\r\n" +
+                    "blackfirenael=" + (sayNaelBlackfire ? "1" : "0") + "\r\n" +
+                    "blackfiremega=" + (sayMegaBlackfire ? "1" : "0") + "\r\n");
             }
             catch { }
         }
@@ -572,6 +671,12 @@ namespace UCoBTTS
             {
                 string id = F(p, 2); string name = F(p, 3);
                 if (id.Length > 0 && name.Length > 0) nameById[id] = name;
+                // (12/07) a player's job (hex) - for "Tower DPS" and the healer Earthshaker checkbox
+                if (id.StartsWith("10") && name.Length > 0)
+                {
+                    int job;
+                    if (int.TryParse(F(p, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out job) && job > 0) jobByName[name] = job;
+                }
                 if (inZone && inPull) OnDragonAdded(F(p, 9), D(F(p, 17)), D(F(p, 18)));
                 return;
             }
@@ -651,7 +756,7 @@ namespace UCoBTTS
             fireballsStarted = false; fireballNo = 0; fireballs.Clear();
             earlyDragon.Clear(); calledEarlyMarks = false;
             seenDragon.Clear(); naelDragons = new bool[8]; naelMarks = null; wideThirdDive = false; calledMarks = false; diveMarkerCount = 0;
-            trio = ""; shakers.Clear(); megaStack.Clear(); trioPos.Clear();
+            trio = ""; shakers.Clear(); megaStack.Clear(); trioPos.Clear(); towerCalled = false;
             naelId = ""; bahaId = ""; twinTrioId = ""; blackfireCalled = false;
             octetMarker.Clear(); lastOctetMarker = null; octetTwinDir = -1; lastOctetMega = DateTime.MinValue;
             lastExaflare = DateTime.MinValue;
@@ -670,7 +775,9 @@ namespace UCoBTTS
                 generateCount++;
                 if (generateCount == 2) Special("twister", null);
             }
-            if (id == "26AA") { generateCount = 0; NextHatch("fire"); }
+            // (12/06 21:26) owner: "Its calling out Next hatch + random fire before even phase 3" - Twister is cast in phases 1-2 too;
+            // the random Liquid Hell with Hatch is phase 3 only (below 45%), so after a Twister only once below 45%
+            if (id == "26AA") { generateCount = 0; if (below45) NextHatch("fire"); }
 
             // Bahamut Prime trios
             string newTrio = null;
@@ -845,6 +952,21 @@ namespace UCoBTTS
             if (id == "0027")
             {
                 megaStack.Add(target);
+                // (12/07) owner: "dps who didnt have megaflares will be called as "Tower DPS:" then names" - Blackfire trio (12/07 00:12:
+                // "for blackfire trio"; the first build had it on Quickmarch by mistake).  The markers come together; 0.6 s to collect them
+                if (trio == "blackfire" && !towerCalled)
+                {
+                    towerCalled = true;
+                    Later(0.6, delegate
+                    {
+                        List<string> tw = new List<string>();
+                        foreach (KeyValuePair<string, int> kv in jobByName)
+                            if (IsDpsJob(kv.Value) && !megaStack.Contains(kv.Key) && InParty(kv.Key)) tw.Add(kv.Key);
+                        Dictionary<string, string> v = new Dictionary<string, string>();
+                        v["names"] = Names(tw);
+                        Special("towerdps", v);
+                    });
+                }
                 if ((trio == "blackfire" || trio == "octet") && megaStack.Count == 4 && lastOctetMarker != null
                     && (DateTime.Now - lastOctetMega).TotalSeconds > 1)
                 {
@@ -1130,10 +1252,15 @@ namespace UCoBTTS
         // ==================================================================
         void MatchSimple(string kind, string id, string target)
         {
+            // (12/07) owner: "checkbox to call healers with earthshaker (will make it so it only call dps earthshaker)" - Quickmarch only
+            if (!sayHealerShaker && kind == "marker" && id == "0028" && trio == "quickmarch" && IsHealer(target)) target = "";
             foreach (Callout c in callouts)
             {
                 if (c.Kind != kind || Array.IndexOf(c.Ids, id) < 0) continue;
                 if (c.Trio.Length > 0 && c.Trio != trio) continue;
+                if (!sayThunder && kind == "hit" && id == "26C7") continue;      // (12/06 21:33) owner: the "Say who got thunder" checkbox
+                if (!sayMegaflare && kind == "marker" && id == "0027" && trio == "quickmarch") continue;      // (12/07) "Say Megaflares"
+                if (!sayMegaBlackfire && kind == "marker" && id == "0027" && trio == "blackfire") continue;   // (12/07 00:18) Blackfire's "Say Megaflares"
                 if (c.Gather)
                 {
                     List<string> g;
@@ -1181,6 +1308,11 @@ namespace UCoBTTS
 
         void Special(string name, Dictionary<string, string> vars)
         {
+            // (12/07) owner's checkboxes
+            if (name == "cleanse" && !sayCleanse) return;
+            if (name == "bahadive" && !sayBahaDive) return;
+            if (name == "blackfire" && !sayNaelBlackfire) return;
+            if (name == "towerdps" && !sayTowerDps) return;
             foreach (Callout c in callouts)
             {
                 if (c.Kind != "special" || c.Arg != name) continue;
@@ -1247,6 +1379,18 @@ namespace UCoBTTS
             while (r.EndsWith(",")) r = r.Substring(0, r.Length - 1).Trim();
             while (r.StartsWith(",")) r = r.Substring(1).Trim();
             return r;
+        }
+
+        // (12/07) jobs: tanks GLA 1, MRD 3, PLD 19, WAR 21, DRK 32, GNB 37; healers CNJ 6, WHM 24, SCH 28, AST 33, SGE 40
+        static bool IsHealerJob(int j) { return j == 6 || j == 24 || j == 28 || j == 33 || j == 40; }
+        static bool IsTankJob(int j) { return j == 1 || j == 3 || j == 19 || j == 21 || j == 32 || j == 37; }
+        static bool IsDpsJob(int j) { return j > 0 && !IsHealerJob(j) && !IsTankJob(j); }
+        bool IsHealer(string name) { int j; return name != null && jobByName.TryGetValue(name, out j) && IsHealerJob(j); }
+        bool InParty(string name)
+        {
+            if (partyIds.Count == 0) return true;
+            foreach (string pid in partyIds) { string n; if (nameById.TryGetValue(pid, out n) && n == name) return true; }
+            return false;
         }
 
         static string First(string name)

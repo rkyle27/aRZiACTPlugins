@@ -1,0 +1,188 @@
+# ============================================================================
+#  Party Cooldowns - skill list
+#  One line = one skill.  Put # at the start of a line to hide that skill.  Delete a line to remove it.
+#  Save the file: the plugin reloads it by itself.
+#
+#  Line format:   job | category | name | action ids | level | recast seconds | extras
+#
+#  job:       PLD WAR DRK GNB  WHM SCH AST SGE  MNK DRG NIN SAM RPR VPR  BRD MCH DNC  BLM SMN RDM PCT
+#             or a whole role: TANK HEALER MELEE RANGED CASTER
+#  category:  tank    = tank mitigation           party  = party mitigation
+#             heal    = healer cooldowns          buff   = party buffs
+#             shield  = personal shields / mits   utility = other useful skills
+#             (each category has its own on/off box in the plugin tab)
+#  name:      the skill's name (also used to find it in the log if the id is missing)
+#  ids:       the skill's action id(s), with commas if several (decimal numbers)
+#  level:     level the skill is learned (hidden below this level, also when level synced)
+#  recast:    cooldown in seconds
+#  extras (optional, any order):
+#    charges 2@88 3@98   number of charges from that level up (default 1)
+#    recast 90@88        recast changes to this from that level up
+#    replaces Sentinel   this skill takes the place of that one from its level up
+#                        (only one of the two is shown; using either starts the cooldown)
+#
+#  Checked against the game data (XIVAPI, Dawntrail) on 2026-12-06 (the 12/06 additions too).
+# ============================================================================
+
+# ---------------- Role actions ----------------
+TANK    | tank    | Rampart              | 7531        | 8  | 90
+TANK    | party   | Reprisal             | 7535        | 22 | 60
+TANK    | utility | Arm's Length         | 7548        | 32 | 120
+MELEE   | party   | Feint                | 7549        | 22 | 90
+MELEE   | utility | Arm's Length         | 7548        | 32 | 120
+RANGED  | utility | Arm's Length         | 7548        | 32 | 120
+CASTER  | party   | Addle                | 7560        | 8  | 90
+CASTER  | utility | Surecast             | 7559        | 44 | 120
+HEALER  | utility | Surecast             | 7559        | 44 | 120
+HEALER  | utility | Swiftcast            | 7561        | 18 | 60   | recast 40@94
+CASTER  | utility | Swiftcast            | 7561        | 18 | 60   | recast 40@94
+# (12/06) owner C: tank role utility + healer Rescue / Esuna
+TANK    | utility | Provoke              | 7533        | 15 | 30
+TANK    | utility | Shirk                | 7537        | 48 | 120
+TANK    | utility | Low Blow             | 7540        | 12 | 25
+TANK    | utility | Interject            | 7538        | 18 | 30
+HEALER  | utility | Rescue               | 7571        | 48 | 120
+HEALER  | utility | Esuna                | 7568        | 10 | 2.5
+
+# ---------------- Paladin ----------------
+PLD     | tank    | Sentinel             | 17          | 38 | 120
+PLD     | tank    | Guardian             | 36920       | 92 | 120  | replaces Sentinel
+PLD     | tank    | Bulwark              | 22          | 52 | 90
+PLD     | tank    | Hallowed Ground      | 30          | 50 | 420
+PLD     | tank    | Cover                | 27          | 45 | 120
+PLD     | party   | Divine Veil          | 3540        | 56 | 90
+PLD     | party   | Passage of Arms      | 7385        | 70 | 120
+PLD     | tank    | Sheltron             | 3542        | 35 | 5
+PLD     | tank    | Holy Sheltron        | 25746       | 82 | 5    | replaces Sheltron
+PLD     | tank    | Intervention         | 7382        | 62 | 10
+
+# ---------------- Warrior ----------------
+WAR     | tank    | Vengeance            | 44          | 38 | 120
+WAR     | tank    | Damnation            | 36923       | 92 | 120  | replaces Vengeance
+WAR     | tank    | Thrill of Battle     | 40          | 30 | 90
+WAR     | tank    | Holmgang             | 43          | 42 | 240
+WAR     | party   | Shake It Off         | 7388        | 68 | 90
+WAR     | tank    | Raw Intuition        | 3551        | 56 | 25
+WAR     | tank    | Bloodwhetting        | 25751       | 82 | 25   | replaces Raw Intuition
+WAR     | tank    | Nascent Flash        | 16464       | 76 | 25
+WAR     | tank    | Equilibrium          | 3552        | 58 | 60
+
+# ---------------- Dark Knight ----------------
+DRK     | tank    | Shadow Wall          | 3636        | 38 | 120
+DRK     | tank    | Shadowed Vigil       | 36927       | 92 | 120  | replaces Shadow Wall
+DRK     | tank    | Dark Mind            | 3634        | 45 | 60
+DRK     | tank    | Living Dead          | 3638        | 50 | 300
+DRK     | tank    | Oblation             | 25754       | 82 | 60   | charges 2@82
+DRK     | party   | Dark Missionary      | 16471       | 66 | 90
+DRK     | tank    | The Blackest Night   | 7393        | 70 | 15
+
+# ---------------- Gunbreaker ----------------
+GNB     | tank    | Nebula               | 16148       | 38 | 120
+GNB     | tank    | Great Nebula         | 36935       | 92 | 120  | replaces Nebula
+GNB     | tank    | Camouflage           | 16140       | 6  | 90
+GNB     | tank    | Superbolide          | 16152       | 50 | 360
+GNB     | tank    | Aurora               | 16151       | 45 | 60   | charges 2@84
+GNB     | party   | Heart of Light       | 16160       | 64 | 90
+GNB     | tank    | Heart of Stone       | 16161       | 68 | 25
+GNB     | tank    | Heart of Corundum    | 25758       | 82 | 25   | replaces Heart of Stone
+
+# ---------------- White Mage ----------------
+WHM     | heal    | Benediction          | 140         | 50 | 180
+WHM     | heal    | Asylum               | 3569        | 52 | 90
+WHM     | heal    | Tetragrammaton       | 3570        | 60 | 60   | charges 2@98
+WHM     | heal    | Divine Benison       | 7432        | 66 | 30   | charges 2@88
+WHM     | heal    | Plenary Indulgence   | 7433        | 70 | 60
+WHM     | heal    | Temperance           | 16536       | 80 | 120
+WHM     | heal    | Aquaveil             | 25861       | 86 | 60
+WHM     | heal    | Liturgy of the Bell  | 25862       | 90 | 180
+WHM     | heal    | Divine Caress        | 37011       | 100| 1
+WHM     | utility | Thin Air             | 7430        | 58 | 60   | charges 2@58
+
+# ---------------- Scholar ----------------
+SCH     | heal    | Whispering Dawn      | 16537       | 20 | 60
+SCH     | heal    | Fey Illumination     | 16538       | 40 | 120
+SCH     | heal    | Sacred Soil          | 188         | 50 | 30
+SCH     | heal    | Deployment Tactics   | 3585        | 56 | 120  | recast 90@88
+SCH     | heal    | Dissipation          | 3587        | 60 | 180
+SCH     | heal    | Excogitation         | 7434        | 62 | 45
+SCH     | heal    | Recitation           | 16542       | 74 | 90
+SCH     | heal    | Fey Blessing         | 16543       | 76 | 60
+SCH     | heal    | Summon Seraph        | 16545       | 80 | 120
+SCH     | heal    | Protraction          | 25867       | 86 | 60
+SCH     | heal    | Expedient            | 25868       | 90 | 120
+SCH     | heal    | Seraphism            | 37014       | 100| 180
+SCH     | buff    | Chain Stratagem      | 7436        | 66 | 120
+SCH     | heal    | Indomitability       | 3583        | 52 | 30
+SCH     | heal    | Emergency Tactics    | 3586        | 58 | 15
+SCH     | heal    | Aetherflow           | 166         | 45 | 60
+SCH     | heal    | Lustrate             | 189         | 45 | 1
+SCH     | heal    | Consolation          | 16546       | 80 | 30   | charges 2@80
+
+# ---------------- Astrologian ----------------
+AST     | heal    | Essential Dignity    | 3614        | 15 | 40   | charges 2@78 3@98
+AST     | heal    | Collective Unconscious | 3613      | 58 | 60
+AST     | heal    | Celestial Opposition | 16553       | 60 | 60
+AST     | heal    | Earthly Star         | 7439        | 62 | 60
+AST     | heal    | Celestial Intersection | 16556     | 74 | 30   | charges 2@88
+AST     | heal    | Horoscope            | 16557       | 76 | 60
+AST     | heal    | Neutral Sect         | 16559       | 80 | 120
+AST     | heal    | Exaltation           | 25873       | 86 | 60
+AST     | heal    | Macrocosmos          | 25874       | 90 | 180
+AST     | buff    | Divination           | 16552       | 50 | 120
+AST     | heal    | Synastry             | 3612        | 50 | 120
+AST     | heal    | Sun Sign             | 37031       | 100| 1
+AST     | utility | Lightspeed           | 3606        | 6  | 90   | charges 2@6
+
+# ---------------- Sage ----------------
+SGE     | heal    | Kerachole            | 24298       | 50 | 30
+SGE     | heal    | Ixochole             | 24299       | 52 | 30
+SGE     | heal    | Zoe                  | 24300       | 56 | 120  | recast 90@88
+SGE     | heal    | Physis               | 24288       | 20 | 60
+SGE     | heal    | Physis II            | 24302       | 60 | 60   | replaces Physis
+SGE     | heal    | Taurochole           | 24303       | 62 | 45
+SGE     | heal    | Soteria              | 24294       | 35 | 90
+SGE     | heal    | Haima                | 24305       | 70 | 120
+SGE     | heal    | Holos                | 24310       | 76 | 120
+SGE     | heal    | Panhaima             | 24311       | 80 | 120
+SGE     | heal    | Krasis               | 24317       | 86 | 60
+SGE     | heal    | Pneuma               | 24318       | 90 | 120
+SGE     | heal    | Philosophia          | 37035       | 100| 180
+SGE     | heal    | Rhizomata            | 24309       | 74 | 90
+SGE     | heal    | Kardia               | 24285       | 4  | 5
+
+# ---------------- Melee DPS ----------------
+MNK     | buff    | Brotherhood          | 7396        | 70 | 120
+MNK     | party   | Mantra               | 65          | 42 | 90
+MNK     | shield  | Riddle of Earth      | 7394        | 64 | 120
+DRG     | buff    | Battle Litany        | 3557        | 52 | 120
+NIN     | buff    | Mug                  | 2248        | 15 | 120
+NIN     | buff    | Dokumori             | 36957       | 66 | 120  | replaces Mug
+NIN     | shield  | Shade Shift          | 2241        | 2  | 120
+RPR     | buff    | Arcane Circle        | 24405       | 72 | 120
+RPR     | shield  | Arcane Crest         | 24404       | 40 | 30
+SAM     | shield  | Third Eye            | 7498        | 6  | 15
+SAM     | shield  | Tengentsu            | 36962       | 82 | 15   | replaces Third Eye
+
+# ---------------- Physical ranged DPS ----------------
+BRD     | buff    | Battle Voice         | 118         | 50 | 120
+BRD     | buff    | Radiant Finale       | 25785       | 90 | 110
+BRD     | party   | Troubadour           | 7405        | 62 | 120  | recast 90@88
+BRD     | heal    | Nature's Minne       | 7408        | 66 | 120
+BRD     | utility | The Warden's Paean   | 3561        | 35 | 45
+MCH     | party   | Tactician            | 16889       | 56 | 120  | recast 90@88
+MCH     | party   | Dismantle            | 2887        | 62 | 120
+DNC     | buff    | Technical Step       | 15998       | 70 | 120
+DNC     | buff    | Devilment            | 16011       | 62 | 120
+DNC     | party   | Shield Samba         | 16012       | 56 | 120  | recast 90@88
+DNC     | heal    | Curing Waltz         | 16015       | 52 | 60
+DNC     | heal    | Improvisation        | 16014       | 80 | 120
+
+# ---------------- Magical ranged DPS ----------------
+BLM     | shield  | Manaward             | 157         | 30 | 120
+SMN     | buff    | Searing Light        | 25801       | 66 | 120
+SMN     | shield  | Radiant Aegis        | 25799       | 2  | 60   | charges 2@88
+SMN     | heal    | Lux Solaris          | 36997       | 100| 60
+RDM     | buff    | Embolden             | 7520        | 58 | 120
+RDM     | party   | Magick Barrier       | 25857       | 86 | 120
+PCT     | buff    | Starry Muse          | 34675,35349 | 70 | 120
+PCT     | shield  | Tempera Coat         | 34685       | 10 | 120
