@@ -1,0 +1,157 @@
+# ============================================================================
+#  UCoB TTS - callout list
+#  One line = one callout.  To turn a callout off, put # at the start of the line.
+#  To remove it, delete the line.  To add one, write a new line.
+#  Save the file: the plugin reloads it by itself (no ACT restart needed).
+#
+#  Line format:      when  [options]  |  what to say
+#  (also: "say AoE = A-O-E" for how a word is spoken, and "naeldir N=12 NE=B ..." for Nael's dive spot names)
+#
+#  when:
+#    pull 6.6          seconds after the pull starts
+#    cast 26A9         a boss starts casting this ability (ability id)
+#    hit 26C7          this ability hits someone
+#    marker 0076       a head marker appears on someone
+#    buff D2           someone gets this status
+#    yell 1961         a boss says this quote (Nael's quotes)
+#    special twister   built-in logic (see the SPECIAL list at the bottom)
+#
+#  more than one id: write them with commas, e.g.  yell 195C,195D
+#
+#  options (optional, after the "when"):
+#    gather            wait 0.5 s, collect everyone it happened to, say it once  -> use {names}
+#    delay 35          wait this many seconds before saying it
+#    once              only the first time in each pull
+#    nth 2             only the 2nd time it happens in each pull
+#    trio quickmarch   only during this Bahamut Prime trio
+#                      (quickmarch blackfire fellruin heavensfall tenstrike octet)
+#
+#  words you can use in "what to say":
+#    {target}   first name of the person it happened to
+#    {names}    first names of everyone collected with "gather"  (e.g. "River, Kai and Mina")
+#    {count}    how many times this line has fired in this pull (1, 2, 3...)
+#    special lines have their own words, listed next to each one
+#
+#  If a word in a line comes out empty (e.g. nobody took fire 1), that line is skipped.
+#  The same line never fires twice within 1 second (one ability hitting many people = one callout).
+#  Callouts never talk over each other: each waits until the one before is done.
+#  On a wipe, callouts not yet spoken are dropped.
+# ============================================================================
+
+# ---------- How words are spoken ----------
+# say <word> = <how to say it>
+say AoE = A-O-E
+
+# ---------- Twintania ----------
+pull 3.5                    | Plummet
+pull 6.6                    | Twister
+# special twister: said when the 2nd Generate (Hatch) starts, about 4 seconds before the Twister cast
+special twister             | Twister
+# special nexthatchfire / nexthatchtwister: what the next Hatch comes with (1st, 3rd... Hatch = random Liquid Hell,
+#   2nd, 4th... = Twisters; restarts after each Twister and at 45%). Said right after the one before
+#   (nexthatchfire after a Twister or the 45% push, nexthatchtwister after the random Liquid Hell starts).
+special nexthatchfire delay 3    | Next, Hatch + Random Fire
+special nexthatchtwister delay 4 | Next, Hatch + Twisters
+cast 26A9                   | Tank buster on {target}
+marker 0076 gather          | Hatch on {names}
+marker 0075                 | Fireball stack on {target}
+# special puddles: the random Liquid Hell (not the baited one), said when its first puddle lands.  {target}
+special puddles             | Liquid Hell on {target}
+# special phase: when Twintania's phase changes (Neurolink appears).  {num} = 2, then 3
+special phase               | Phase {num}
+
+# ---------- Nael ----------
+yell 1961                   | Spread, then in
+yell 1960                   | Spread, then out
+yell 195F                   | Stack, then in
+yell 195E                   | Stack, then out
+yell 195D                   | In, then stack
+yell 195C                   | In, then out
+yell 1965 delay 4           | Away from tank, then stack
+yell 1964 delay 4           | Spread, then away from tank
+yell 1966                   | Spread, then in
+yell 1967                   | In, then spread
+yell 196B                   | In, then out, then spread
+yell 196A                   | In, then spread, then stack
+yell 1968                   | Out, then stack, then spread
+yell 1969                   | Out, then spread, then stack
+hit 26C7 gather             | Thunder on {names}
+# Ready for thunder: about 5 s before each Thunder (Chain Lightning), timed from what comes before it (checked on the log)
+cast 26B9 once delay 20.8   | Ready for thunder
+yell 195C,195D once delay 19.0 | Ready for thunder
+yell 195E,195F once delay 9.8  | Ready for thunder
+yell 1960,1961 once delay 3.6  | Ready for thunder
+# special doom: everyone's Doom in order.  {list} = e.g. "1 River, 2 Kai, 3 Mina"
+special doom                | Doom {list}
+# special cleanse: each Wings of Salvation puddle.  {num} = 1, 2, 3   {player} = who has that Doom
+special cleanse             | Cleanse {num}, {player}
+cast 26B6                   | Tank buster on {target}
+# Bahamut's Claw: said about 5 s before the first hit (timed from what comes before it)
+cast 26B9 once delay 4.7    | Tank buster
+yell 195C,195D once delay 14.3 | Tank buster
+yell 195E,195F once delay 22.3 | Tank buster
+yell 1964,1965 once delay 17.2 | Tank buster
+hit 26B6 nth 2 delay 2      | Tank buster
+# special fire1..fire4: Nael's 4 fireballs (timed from Ragnarok's raidwide)
+#   {took1} = who took fire 1   {missed1} = who did NOT take fire 1
+#   {took2} = who took fire 1 and 2   {took3} = who took fire 1, 2 and 3
+special fire1               | Fire in
+special fire2               | Fire out
+special fire2               | {missed1} be in it
+special fire3               | Fire in
+special fire3               | {took2} out
+special fire4               | Fire in
+special fire4               | {took3} avoid
+# Nael's dive spots (marks + dive lines only): what to say for each direction
+naeldir N=12 NE=B E=C SE=7 S=6 SW=5 W=D NW=A
+# special marksearly: the same dive spots, said as soon as the 5 dragons appear (right at Bahamut's Favor cast)
+special marksearly          | Marks {dir1}, {dir2}, {dir3}
+special marksearly          | Third dive {wide}
+# special marks: dragon dive spots, said after the 1st Ravensbeak.  {dir1} {dir2} {dir3}  {wide} = "wide" only if the 3rd dive is wide
+special marks               | Marks {dir1}, {dir2}, {dir3}
+special marks               | Third dive {wide}
+# special dive: each dive marker.  {num} = 1, 2, 3   {player} = who has it   {dir} = where to go
+special dive                | Dive {num}, {player}, {dir}
+
+# ---------- Bahamut Prime ----------
+cast 26D5                   | Tank buster on {target}
+# Flare Breath: said about 4 s before (the first one is checked on your logs, the rest come from cactbot's timeline)
+hit 26D3 once delay 5.2     | Tank cleave
+hit 26D7 trio quickmarch once | Tank cleave
+hit 26D6 trio blackfire delay 5 | Tank cleave
+hit 26D6 trio fellruin delay 1.3 | Tank cleave
+hit 26D5 trio fellruin delay 1 | Tank cleave
+hit 26D6 trio heavensfall delay 5 | Tank cleave
+hit 26D6 trio tenstrike delay 10 | Tank cleave
+cast 26D6                   | Gigaflare
+cast 26B2                   | Twister
+# special bahadive: Quickmarch, where Bahamut dives from.  {dir}
+special bahadive            | {dir} dive
+marker 0028 gather          | Earthshaker on {names}
+marker 0027 gather          | Megaflare on {names}
+# special blackfire: Blackfire, where Nael is.  {dir}
+special blackfire           | Nael is {dir}
+# special heavensfall: Heavensfall, Nael's spot.  {side} = left / middle / right
+special heavensfall         | {side} Nael
+# special octet: Grand Octet markers in order.  {num} {player} {who} = Nael / dragon / Bahamut
+special octet               | {num} {player} {who}
+# special octetrun: Grand Octet, where to start and which way to turn.  {dir} {path}
+special octetrun            | Bait dash, go {dir}, rotate {path}
+# special twinbait: Grand Octet, who baits Twintania.  {player} {dir}
+special twinbait            | {player} bait twin, {dir}
+# special octetmega: Grand Octet, the Twintania baiter and Megaflare.  {player} {what} = has megaflare / needs tower
+special octetmega           | {player} {what}
+
+# ---------- Golden Bahamut ----------
+cast 26EC                   | Morn Afah {count} on {target}
+cast 26EA                   | Akh Morn {count}
+# special exaflare: {dir1} = where they start  {dir2} = where they go
+special exaflare            | Exaflares {dir1} towards {dir2}
+cast 26ED                   | Spread, enrage
+
+# ============================================================================
+#  SPECIAL list (built into the plugin):
+#    twister phase puddles nexthatchfire nexthatchtwister doom cleanse fire1 fire2 fire3 fire4 marksearly marks dive
+#    bahadive blackfire heavensfall octet octetrun twinbait octetmega exaflare
+#  A special with no line here (or with # in front) is silent.
+# ============================================================================
