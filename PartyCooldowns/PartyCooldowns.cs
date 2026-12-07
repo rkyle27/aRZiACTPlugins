@@ -10,6 +10,7 @@
 //    The only data sent out: the action id / icon path asked for. Nothing about you or the party.
 //
 //  (12/06) owner: first version.
+//  (12/08) owner: "Only show inside duties" + "Only show during combat" boxes, version number (1.0.1).
 // ============================================================================
 using System;
 using System.Collections.Generic;
@@ -31,7 +32,7 @@ using Advanced_Combat_Tracker;
 
 [assembly: AssemblyTitle("Party Cooldowns")]
 [assembly: AssemblyDescription("Party cooldown overlay with icons, sweep and timers")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 namespace PartyCooldowns
 {
@@ -101,6 +102,11 @@ namespace PartyCooldowns
     // ------------------------------------------------------------------------
     public class PartyCooldownsPlugin : UserControl, IActPluginV1
     {
+        const string PluginVersion = "1.0.1";      // (12/08) only in duties / only in combat boxes, version shown in the tab
+        Label lblVersion;                          // (12/08) running vs latest
+        string pluginPath = "";                    // (12/08) the .cs ACT loaded
+        string fileVersion = "";
+        DateTime lastVersionCheck = DateTime.MinValue;
         public static readonly string[] JobAbbr = new string[43];
         public static readonly string[] JobRole = new string[43];
         static PartyCooldownsPlugin()
@@ -156,6 +162,10 @@ namespace PartyCooldowns
         public bool TestParty = false;
         public bool MeFirst = false;              // (12/06) owner: always put me at the top
         public bool OnlyWhenGameFocused = false;  // (12/06) owner: only show while FFXIV is the active window
+        public bool OnlyInDuty = false;           // (12/08) owner: only show inside duties
+        public bool OnlyInCombat = false;         // (12/08) owner: only show during combat
+        public volatile bool InDuty = false;      // (12/08) a duty director line (33, 8003xxxx) seen since the last zone change
+        public volatile bool InCombat = false;    // (12/08) game combat flag from line 260
         public int PosX = 100, PosY = 100;
         public static readonly string[] Categories = { "tank", "party", "heal", "buff", "shield", "utility" };
         static readonly string[] CategoryText = { "Tank mitigation", "Party mitigation", "Healer cooldowns", "Party buffs", "Personal shields / mits", "Utility (Arm's Length, Surecast, Swiftcast)" };
@@ -202,7 +212,7 @@ namespace PartyCooldowns
             try
             {
                 ActPluginData me = ActGlobals.oFormActMain.PluginGetSelfData(this);
-                if (me != null && me.pluginFile != null) folder = me.pluginFile.DirectoryName;
+                if (me != null && me.pluginFile != null) { folder = me.pluginFile.DirectoryName; pluginPath = me.pluginFile.FullName; }
             }
             catch { }
             if (string.IsNullOrEmpty(folder)) folder = Path.GetDirectoryName(Application.ExecutablePath);
@@ -260,7 +270,9 @@ namespace PartyCooldowns
 
             lblStatus = MakeLabel(x, y); y += 20;
             lblFile = MakeLabel(x, y); y += 20;
-            lblIcons = MakeLabel(x, y); y += 26;
+            lblIcons = MakeLabel(x, y); y += 20;
+            lblVersion = MakeLabel(x, y); y += 26;      // (12/08) running vs latest
+            lblVersion.Text = "Version: " + PluginVersion;
 
             // ---- overlay ----
             chkShow = MakeCheck("Show overlay", x, y, ShowOverlay);
@@ -273,6 +285,12 @@ namespace PartyCooldowns
             // (12/06) owner: own line under "Show overlay"
             CheckBox chkFocus = MakeCheck("Only show while FFXIV is the active window", x, y, OnlyWhenGameFocused);
             chkFocus.CheckedChanged += delegate { if (loadingUi) return; OnlyWhenGameFocused = chkFocus.Checked; SaveSettings(); };
+            y += 24;
+            // (12/08) owner: only inside duties / only during combat (both ticked = only in combat inside a duty)
+            CheckBox chkDuty = MakeCheck("Only show inside duties", x, y, OnlyInDuty);
+            chkDuty.CheckedChanged += delegate { if (loadingUi) return; OnlyInDuty = chkDuty.Checked; SaveSettings(); };
+            CheckBox chkCombat = MakeCheck("Only show during combat", x + 230, y, OnlyInCombat);
+            chkCombat.CheckedChanged += delegate { if (loadingUi) return; OnlyInCombat = chkCombat.Checked; SaveSettings(); };
             y += 28;
 
             Button btnReset = MakeButton("Move overlay to top-left", x, y, 170);
@@ -521,6 +539,17 @@ namespace PartyCooldowns
                 lblFile.Text = "Skill list: " + skillPath + "   (" + skillMessage + ")";
                 lblIcons.Text = "Icons: " + iconDir + "   (" + Icons.Count + " loaded" + (iconMessage.Length > 0 ? ", " + iconMessage : "") + ")";
 
+                // (12/08) running vs latest: read PluginVersion from the .cs ACT loaded, every 10 s
+                if ((DateTime.Now - lastVersionCheck).TotalSeconds >= 10)
+                {
+                    lastVersionCheck = DateTime.Now;
+                    fileVersion = ReadFileVersion();
+                }
+                if (fileVersion.Length == 0 || fileVersion == PluginVersion)
+                    lblVersion.Text = "Version: " + PluginVersion + (fileVersion.Length > 0 ? " (latest)" : "");
+                else
+                    lblVersion.Text = "Version: " + PluginVersion + " (running) - latest build: " + fileVersion + " - untick and re-tick PartyCooldowns.cs to update";
+
                 if ((DateTime.Now - lastFileCheck).TotalSeconds >= 1)
                 {
                     lastFileCheck = DateTime.Now;
@@ -528,6 +557,34 @@ namespace PartyCooldowns
                 }
             }
             catch { }
+        }
+
+        // (12/08) the PluginVersion written in the plugin's .cs file on disk ("" = not found)
+        string ReadFileVersion()
+        {
+            try
+            {
+                if (pluginPath.Length == 0 || !File.Exists(pluginPath)) return "";
+                foreach (string line in File.ReadAllLines(pluginPath))
+                {
+                    int i = line.IndexOf("const string PluginVersion = \"");
+                    if (i < 0) continue;
+                    int a = i + "const string PluginVersion = \"".Length;
+                    int b = line.IndexOf('"', a);
+                    if (b > a) return line.Substring(a, b - a);
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        // (12/08) owner: hide outside duties / out of combat when those boxes are ticked (the test party always shows)
+        public bool HiddenByDutyOrCombat()
+        {
+            if (TestParty) return false;
+            if (OnlyInDuty && !InDuty) return true;
+            if (OnlyInCombat && !InCombat) return true;
+            return false;
         }
 
         // ==================================================================
@@ -558,6 +615,8 @@ namespace PartyCooldowns
                         case "byrole": OrderByRole = v == "1"; break;
                         case "mefirst": MeFirst = v == "1"; break;
                         case "gamefocus": OnlyWhenGameFocused = v == "1"; break;
+                        case "induty": OnlyInDuty = v == "1"; break;        // (12/08)
+                        case "incombat": OnlyInCombat = v == "1"; break;    // (12/08)
                         case "x": if (isInt) PosX = iv; break;
                         case "y": if (isInt) PosY = iv; break;
                         case "hkshow": if (isInt) HkShow = (Keys)iv; break;
@@ -607,6 +666,8 @@ namespace PartyCooldowns
                 sb.AppendLine("byrole=" + (OrderByRole ? "1" : "0"));
                 sb.AppendLine("mefirst=" + (MeFirst ? "1" : "0"));
                 sb.AppendLine("gamefocus=" + (OnlyWhenGameFocused ? "1" : "0"));
+                sb.AppendLine("induty=" + (OnlyInDuty ? "1" : "0"));        // (12/08)
+                sb.AppendLine("incombat=" + (OnlyInCombat ? "1" : "0"));    // (12/08)
                 sb.AppendLine("x=" + PosX);
                 sb.AppendLine("y=" + PosY);
                 sb.AppendLine("hkshow=" + (int)HkShow);
@@ -819,6 +880,11 @@ namespace PartyCooldowns
             {
                 case "01":   // zone change: every cooldown starts fresh
                     cds.Clear();
+                    InDuty = false;      // (12/08) set again by the duty's director line
+                    InCombat = false;    // (12/08)
+                    break;
+                case "260":  // (12/08) combat state: p[2] ACT, p[3] game
+                    InCombat = F(p, 3) == "1";
                     break;
                 case "02":   // me
                     myId = F(p, 2);
@@ -861,6 +927,7 @@ namespace PartyCooldowns
                     break;
                 case "33":   // wipe / duty restart: cooldowns reset
                     {
+                        if (F(p, 2).StartsWith("8003")) InDuty = true;   // (12/08) duty director = inside a duty
                         string cmd = F(p, 3).ToUpperInvariant();
                         if (cmd == "40000005" || cmd == "4000000F" || cmd == "40000010") cds.Clear();
                         break;
@@ -1367,9 +1434,9 @@ namespace PartyCooldowns
                 if (!Visible) return;
                 Size size;
                 List<DrawIcon> icons = owner.BuildLayout(out size);
-                if (owner.OnlyWhenGameFocused && !GameFocused())
+                if (owner.HiddenByDutyOrCombat() || (owner.OnlyWhenGameFocused && !GameFocused()))   // (12/08) + duty / combat boxes
                 {
-                    // hidden while another window is active
+                    // hidden while another window is active, or outside a duty / out of combat (12/08)
                     icons = new List<DrawIcon>();
                     using (Bitmap none = new Bitmap(1, 1, PixelFormat.Format32bppArgb)) SetBitmap(none);
                     lastIcons = icons;
