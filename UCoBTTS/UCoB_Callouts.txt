@@ -105,6 +105,12 @@ special fire3               | Fire in
 special fire3               | {took2} out
 special fire4               | Fire in
 special fire4               | {took3} avoid
+# (12/07) right after Fire 1 lands: who missed it ({names}); 3 or more missed = the 'many' line instead.  The Fire 2 'many' line
+# replaces '{missed1} be in it' when 3 or more need Fire 2.  firetether = Firehorn's tether on a player ({player}).
+special missedfire1         | Missed fire: {names}
+special missedfire1many     | A lot missed 1st fire
+special fire2many           | A lot needs 2nd fire, check Debuff
+special firetether          | Fire tether on {player}
 # Nael's dive spots (marks + dive lines only): what to say for each direction
 naeldir N=12 NE=B E=C SE=5 S=6 SW=7 W=D NW=A
 # special marksearly: the same dive spots, said as soon as the 5 dragons appear (right at Bahamut's Favor cast)
@@ -157,6 +163,6 @@ cast 26ED                   | Spread, enrage
 # ============================================================================
 #  SPECIAL list (built into the plugin):
 #    twister phase puddles nexthatchfire nexthatchtwister doom cleanse fire1 fire2 fire3 fire4 marksearly marks dive
-#    bahadive towerdps blackfire heavensfall octet octetrun twinbait octetmega exaflare
+#    missedfire1 missedfire1many fire2many firetether bahadive towerdps blackfire heavensfall octet octetrun twinbait octetmega exaflare
 #  A special with no line here (or with # in front) is silent.
 # ============================================================================

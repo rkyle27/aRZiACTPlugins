@@ -75,7 +75,7 @@ namespace UCoBTTS
         // (12/07) owner: "Can you make it so version updates depends on impact of the change? I wanna see what version actually im using
         // versus latest build." -> "A." (no label).  3rd number = fixes / small adjustments, 2nd = big updates, 1st = only when the owner
         // says (Claude ACT\RULES.md).  The tab shows this running version and the one written in the .cs file in the Plugins folder.
-        const string PluginVersion = "1.0.1";      // (12/07 00:20) owner: "EVERYTHING ON NEXT BUILD IS 1.0.1"
+        const string PluginVersion = "1.0.2";      // (12/07 09:37) the Nael fire calls + the phase 3 Liquid Hell fix
         string pluginPath = "";
         string fileVersion = "";
         DateTime fileVersionAt = DateTime.MinValue;
@@ -83,6 +83,12 @@ namespace UCoBTTS
         bool sayThunder = true;   // (12/06 21:33) owner: "A checkbox to say who got thunder" / "Unticked wont call who got thunder"
         // (12/07) owner: checkboxes in 3 boxes side by side - Nael Phase / Quickmarch trio / Blackfire trio (all ticked = as before)
         bool sayCleanse = true;        // Nael Phase: "Cleanse {num}, {player}" (Doom 1/2/3 still said)
+        // (12/07 09:37) owner: "i want it to say when people missed 1st fire right away ... when 3 or more people missed the 1st fire and
+        // needs 2nd fire, say "A lot missed 1st fire" & "A lot needs 2nd fire, check Debuff" ... can it call who got the fire tether?" -> "A"
+        bool sayMissedFire1 = true;    // Nael Phase: right after Fire 1 lands - "Missed fire: {names}" (3+: "A lot missed 1st fire")
+        bool sayNeedFire2 = true;      // Nael Phase: at the Fire 2 call - "{missed1} be in it" (3+: "A lot needs 2nd fire, check Debuff")
+        bool sayFireTether = true;     // Nael Phase: "Fire tether on {player}" (Firehorn's tether 0005)
+        bool fire1Said;
         bool sayBahaDive = true;       // Quickmarch: "{dir} dive"
         bool sayMegaflare = true;      // Quickmarch: "Megaflare on {names}"
         bool sayTowerDps = true;       // Blackfire: "Tower DPS: {names}" = the DPS without a Megaflare marker (12/07 00:12 owner: Blackfire, not Quickmarch)
@@ -298,6 +304,9 @@ namespace UCoBTTS
             GroupBox gNael = Box("Nael Phase", 10, y);
             AddChk(gNael, 0, "Say who got thunder", sayThunder, delegate(bool v) { sayThunder = v; });
             AddChk(gNael, 1, "Say cleanses (Doom 1/2/3 always)", sayCleanse, delegate(bool v) { sayCleanse = v; });
+            AddChk(gNael, 2, "Say who missed Fire 1", sayMissedFire1, delegate(bool v) { sayMissedFire1 = v; });      // (12/07 09:37)
+            AddChk(gNael, 3, "Say who needs Fire 2", sayNeedFire2, delegate(bool v) { sayNeedFire2 = v; });
+            AddChk(gNael, 4, "Say fire tether", sayFireTether, delegate(bool v) { sayFireTether = v; });
             GroupBox gQuick = Box("Quickmarch trio", 260, y);
             AddChk(gQuick, 0, "Say Bahamut's dive", sayBahaDive, delegate(bool v) { sayBahaDive = v; });
             AddChk(gQuick, 1, "Say Megaflares", sayMegaflare, delegate(bool v) { sayMegaflare = v; });
@@ -307,7 +316,7 @@ namespace UCoBTTS
             // (12/07 00:12) owner: "where is the check box for dps who didnt have megaflares ... for blackfire trio?" - moved here
             AddChk(gBlack, 1, "Say tower DPS (no Megaflare)", sayTowerDps, delegate(bool v) { sayTowerDps = v; });
             AddChk(gBlack, 2, "Say Megaflares", sayMegaBlackfire, delegate(bool v) { sayMegaBlackfire = v; });      // (12/07 00:18)
-            y += 128;
+            y += 152;
 
             Label l3 = new Label();
             l3.Text = "The next callout starts after: letters x length per letter + pause.  If callouts still overlap, raise the length per letter.";
@@ -335,7 +344,7 @@ namespace UCoBTTS
         delegate void BoolSet(bool v);
         GroupBox Box(string text, int x, int y)
         {
-            GroupBox g = new GroupBox(); g.Text = text; g.Location = new Point(x, y); g.Size = new Size(240, 122);
+            GroupBox g = new GroupBox(); g.Text = text; g.Location = new Point(x, y); g.Size = new Size(240, 146);
             this.Controls.Add(g);
             return g;
         }
@@ -424,6 +433,9 @@ namespace UCoBTTS
                     if (kv[0].Trim() == "gap") gapAfter = Math.Max(0, Math.Min(5, v));
                     if (kv[0].Trim() == "thunder") sayThunder = v != 0;
                     if (kv[0].Trim() == "cleanse") sayCleanse = v != 0;
+                    if (kv[0].Trim() == "missedfire1") sayMissedFire1 = v != 0;
+                    if (kv[0].Trim() == "needfire2") sayNeedFire2 = v != 0;
+                    if (kv[0].Trim() == "firetether") sayFireTether = v != 0;
                     if (kv[0].Trim() == "bahadive") sayBahaDive = v != 0;
                     if (kv[0].Trim() == "megaflare") sayMegaflare = v != 0;
                     if (kv[0].Trim() == "towerdps") sayTowerDps = v != 0;
@@ -444,6 +456,9 @@ namespace UCoBTTS
                     "gap=" + gapAfter.ToString(CultureInfo.InvariantCulture) + "\r\n" +
                     "thunder=" + (sayThunder ? "1" : "0") + "\r\n" +
                     "cleanse=" + (sayCleanse ? "1" : "0") + "\r\n" +
+                    "missedfire1=" + (sayMissedFire1 ? "1" : "0") + "\r\n" +
+                    "needfire2=" + (sayNeedFire2 ? "1" : "0") + "\r\n" +
+                    "firetether=" + (sayFireTether ? "1" : "0") + "\r\n" +
                     "bahadive=" + (sayBahaDive ? "1" : "0") + "\r\n" +
                     "megaflare=" + (sayMegaflare ? "1" : "0") + "\r\n" +
                     "towerdps=" + (sayTowerDps ? "1" : "0") + "\r\n" +
@@ -720,6 +735,7 @@ namespace UCoBTTS
                 case "271": OnSetPos(p); break;
                 case "263": OnCastExtra(p); break;
                 case "39": OnHp(F(p, 2), D(F(p, 4)), D(F(p, 5))); break;
+                case "35": OnTether(p); break;      // (12/07 09:37) owner: "who got the fire tether"
             }
         }
 
@@ -753,7 +769,7 @@ namespace UCoBTTS
             lastHatch = DateTime.MinValue; lastPuddle = DateTime.MinValue; nextHatch = "";
             dooms = new string[3]; doomCount = 0; doomCleanup = DateTime.MaxValue; doomCallPending = false;
             lastCleanse = DateTime.MinValue;
-            fireballsStarted = false; fireballNo = 0; fireballs.Clear();
+            fireballsStarted = false; fireballNo = 0; fireballs.Clear(); fire1Said = false;
             earlyDragon.Clear(); calledEarlyMarks = false;
             seenDragon.Clear(); naelDragons = new bool[8]; naelMarks = null; wideThirdDive = false; calledMarks = false; diveMarkerCount = 0;
             trio = ""; shakers.Clear(); megaStack.Clear(); trioPos.Clear(); towerCalled = false;
@@ -823,7 +839,9 @@ namespace UCoBTTS
             {
                 bool newSeries = (DateTime.Now - lastPuddle).TotalSeconds > 6;
                 lastPuddle = DateTime.Now;
-                if (newSeries && (DateTime.Now - lastHatch).TotalSeconds < 10 && target.Length > 0)
+                // (12/07 09:26) owner: "There is no random fire/ liquid hell during twintania phase 2, only baited liquid hell. And at start of
+                // phase 3 is baited then hatch then random liquid hell to fireball stack" - so only below 45% (phase 3)
+                if (below45 && newSeries && (DateTime.Now - lastHatch).TotalSeconds < 10 && target.Length > 0)
                 {
                     Dictionary<string, string> pv = new Dictionary<string, string>();
                     pv["target"] = First(target);
@@ -845,6 +863,20 @@ namespace UCoBTTS
             {
                 if (!fireballs.ContainsKey(fireballNo)) fireballs[fireballNo] = new List<string>();
                 if (!fireballs[fireballNo].Contains(target)) fireballs[fireballNo].Add(target);
+                // (12/07 09:37) owner: "say when people missed 1st fire right away" - 0.5 s after the first Fire 1 hit (all hits in)
+                if (fireballNo == 1 && !fire1Said)
+                {
+                    fire1Said = true;
+                    Later(0.5, delegate
+                    {
+                        if (!sayMissedFire1) return;
+                        List<string> t1 = Took(1);
+                        List<string> miss = new List<string>();
+                        foreach (string pm in PartyNames()) if (!t1.Contains(pm)) miss.Add(pm);
+                        if (miss.Count >= 3) Special("missedfire1many", new Dictionary<string, string>());
+                        else if (miss.Count > 0) { Dictionary<string, string> mv = new Dictionary<string, string>(); mv["names"] = Names(miss); Special("missedfire1", mv); }
+                    });
+                }
             }
 
             // Nael: dragon positions (first action of each dragon)
@@ -1104,9 +1136,24 @@ namespace UCoBTTS
             List<string> missed1 = new List<string>();
             foreach (string pm in PartyNames()) if (!took1.Contains(pm)) missed1.Add(pm);
             v["missed1"] = took1.Count > 0 ? Names(missed1) : "";
+            // (12/07 09:37) owner: the "Say who needs Fire 2" checkbox; 3 or more = "A lot needs 2nd fire, check Debuff" instead of names
+            bool fire2Many = no == 2 && took1.Count > 0 && missed1.Count >= 3;
+            if (!sayNeedFire2 || fire2Many) v["missed1"] = "";
             v["took2"] = Names(took2);
             v["took3"] = Names(took3);
             Special("fire" + no, v);
+            if (fire2Many && sayNeedFire2) Special("fire2many", new Dictionary<string, string>());
+        }
+
+        // (12/07 09:37) owner: "can it call who got the fire tether?" - Firehorn's tether (type 0005) on a player
+        void OnTether(string[] p)
+        {
+            if (!sayFireTether) return;
+            string srcName = F(p, 3), target = F(p, 5), tid = F(p, 8).ToUpperInvariant();
+            if (srcName != "Firehorn" || tid != "0005" || target.Length == 0) return;
+            Dictionary<string, string> v = new Dictionary<string, string>();
+            v["player"] = First(target);
+            Special("firetether", v);
         }
 
         List<string> Took(int no)
