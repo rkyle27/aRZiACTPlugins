@@ -29,7 +29,7 @@ using Advanced_Combat_Tracker;
 
 [assembly: AssemblyTitle("Announcer")]
 [assembly: AssemblyDescription("Metem announcer lines on duty and PvP events, one at a time")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 
 namespace Announcer
 {
@@ -38,7 +38,7 @@ namespace Announcer
         // ------------------------------------------------------------------
         //  Version (same rules as UCoB TTS / Party Cooldowns - Claude ACT\RULES.md)
         // ------------------------------------------------------------------
-        const string PluginVersion = "1.0.1";      // (12/12 20:20) Volume setting, starts at 50%
+        const string PluginVersion = "1.0.2";      // (12/12 20:25) Volume setting removed (it did not work); the sound files are 25% volume instead
         string pluginPath = "";
         string fileVersion = "";
         DateTime fileVersionAt = DateTime.MinValue;
@@ -162,7 +162,6 @@ namespace Announcer
         int percent = 70;         // NPCAnnouncer Percent
         int repeatEvents = 3;     // NPCAnnouncer RepeatEventCommentaryQueue
         int repeatLines = 3;      // NPCAnnouncer RepeatVoiceLineQueue
-        static volatile int volume = 50;   // (12/12 owner "B go") sound volume %, starts at 50
         Dictionary<string, bool> eventOn = new Dictionary<string, bool>();
 
         // ------------------------------------------------------------------
@@ -300,7 +299,6 @@ namespace Announcer
             this.Controls.Add(cbLang);
             y += 34;
 
-            AddNum("Volume (%):", 0, 100, volume, y, delegate(int v) { volume = v; }); y += 28;
             AddNum("Cooldown after a line (seconds, + the line's length):", 0, 600, cooldownSec, y, delegate(int v) { cooldownSec = v; }); y += 28;
             AddNum("Chance to comment on an event (%):", 0, 100, percent, y, delegate(int v) { percent = v; }); y += 28;
             AddNum("Skip an event if it is among the last ... events commented on:", 0, 50, repeatEvents, y, delegate(int v) { repeatEvents = v; }); y += 28;
@@ -442,7 +440,6 @@ namespace Announcer
                     if (k == "enabled" && isNum) enabled = n != 0;
                     else if (k == "language") language = v == "ja" ? "ja" : "en";
                     else if (k == "cooldown" && isNum) cooldownSec = Math.Max(0, Math.Min(600, n));
-                    else if (k == "volume" && isNum) volume = Math.Max(0, Math.Min(100, n));
                     else if (k == "percent" && isNum) percent = Math.Max(0, Math.Min(100, n));
                     else if (k == "repeatevents" && isNum) repeatEvents = Math.Max(0, Math.Min(50, n));
                     else if (k == "repeatlines" && isNum) repeatLines = Math.Max(0, Math.Min(50, n));
@@ -459,7 +456,6 @@ namespace Announcer
                 StringBuilder sb = new StringBuilder();
                 sb.Append("enabled=" + (enabled ? "1" : "0") + "\r\n");
                 sb.Append("language=" + language + "\r\n");
-                sb.Append("volume=" + volume.ToString(CultureInfo.InvariantCulture) + "\r\n");
                 sb.Append("cooldown=" + cooldownSec.ToString(CultureInfo.InvariantCulture) + "\r\n");
                 sb.Append("percent=" + percent.ToString(CultureInfo.InvariantCulture) + "\r\n");
                 sb.Append("repeatevents=" + repeatEvents.ToString(CultureInfo.InvariantCulture) + "\r\n");
@@ -876,15 +872,16 @@ namespace Announcer
         }
 
         // ACT's own "play sound" (Discord Triggers replaces what it does, so the sound goes to Discord when that is on)
-        // (12/12 1.0.1) the ways that take a volume are tried first, so the Volume setting is used;
-        // PlaySound(file) without a volume is only the last fallback
         static void PlayWav(string file)
         {
             try
             {
                 object main = ActGlobals.oFormActMain;
                 Type t = main.GetType();
-                int vol = volume;
+                MethodInfo m = t.GetMethod("PlaySound", new Type[] { typeof(string) });
+                if (m != null) { m.Invoke(main, new object[] { file }); return; }
+                m = t.GetMethod("PlaySound", new Type[] { typeof(string), typeof(int) });
+                if (m != null) { m.Invoke(main, new object[] { file, 100 }); return; }
                 object del = null;
                 FieldInfo fi = t.GetField("PlaySoundMethod");
                 if (fi != null) del = fi.GetValue(main);
@@ -894,19 +891,7 @@ namespace Announcer
                     if (pi != null) del = pi.GetValue(main, null);
                 }
                 Delegate d = del as Delegate;
-                if (d != null)
-                {
-                    ParameterInfo[] ps = d.GetType().GetMethod("Invoke").GetParameters();
-                    if (ps.Length == 2 && ps[0].ParameterType == typeof(string) && ps[1].ParameterType == typeof(int))
-                    {
-                        d.DynamicInvoke(new object[] { file, vol });
-                        return;
-                    }
-                }
-                MethodInfo m = t.GetMethod("PlaySound", new Type[] { typeof(string), typeof(int) });
-                if (m != null) { m.Invoke(main, new object[] { file, vol }); return; }
-                m = t.GetMethod("PlaySound", new Type[] { typeof(string) });
-                if (m != null) m.Invoke(main, new object[] { file });
+                if (d != null) d.DynamicInvoke(new object[] { file, 100 });
             }
             catch { }
         }
