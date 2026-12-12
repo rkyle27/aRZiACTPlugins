@@ -1,0 +1,527 @@
+# Announcer_Lines.txt - which Metem lines each event can play
+#
+# [EventId]      starts an event's list (the id must stay as it is - the plugin knows it)
+# 8205341        one line = one sound file name, without .wav and without the language folder
+#                (the same name is used from Sounds\en and Sounds\ja)
+# # ...          comment: the NPCAnnouncer shout id and the English text when known
+# Remove a line: put # in front of it.  Add a line: write its file name under the event.
+# One file name can be under several events.  The file is reloaded by itself when saved.
+
+[MatchStartEvent]   # Duty start (line 33 40000001)
+8205809                           # SendingCameras
+8205784                           # UpstartBegins
+8206100                           # GrandChampion
+
+[MatchVictoryEvent]   # Duty complete / victory (line 33 40000003)
+8205388                           # AllOverUntilNextTime
+vo_voiceman_07010_000030_m        # GenericVictory
+vo_voiceman_07410_000070_m        # NewGcBornVictory
+8206129                           # VictoryChamp
+8291287                           # MjBeautifullyPlayed - "Beautifully played my friend, beautifully played."
+8291288                           # MjMadeYourMark - "You certainly made your mark this round. Keep it up!"
+8291282                           # MjKissLadyLuck - "And with a kiss from lady luck, we have our winner."
+8291286                           # MjClobberedWithTable - "Ha! You all but clobbered them with a table that round."
+
+[MatchLossEvent]   # Wipe / loss (line 33 40000005)
+8291285                           # MjPainfulToWatch - "Oh the horror! It was too painful to watch."
+8291295                           # MjCommendableEffort - "A commendable effort! You should be proud."
+8291297                           # MjCompetitionTooMuch - "Was the competition simply too much for our challenger? I should hope not."
+8291298                           # MjUtterlyHumiliated - "Oh dear our challenger has been utterly humiliated! I fear this will haunt them."
+
+[DutyRecommenceEvent]   # Recommence after a wipe (line 33 40000006)
+8205782                           # RisesAgain
+8206077                           # BackInAction
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8291285                           # MjPainfulToWatch - "Oh the horror! It was too painful to watch."
+8206134                           # BattleNotOverDontDespair - "Alas, the battle isn’t over yet, but don’t despair Champion!"
+
+[AllyDeathEvent]   # Death - me or party (line 25)
+8205346                           # TheyreDownIsItOver
+8205781                           # ChallengerDownIsThisEnd
+8205780                           # TooMuch
+8205345                           # WentDownHard
+8205774                           # CouldntAvoid
+8206074                           # BeenFelled
+8206075                           # TheyreDownCanTheyRecover
+8206118                           # ChampCrushed
+8291283                           # MjGoodnessGracious - "Oh goodness gracious me."
+8291285                           # MjPainfulToWatch - "Oh the horror! It was too painful to watch."
+8291290                           # MjChallengerDownHardGentle - "Oh my, our challenger went down hard."
+8291293                           # MjDownNotOut - "Our challenger is down, but not out."
+
+[AllyResurrectEvent]   # Raise - me or party gets up (line 26 Transcendent)
+8205347                           # BackUpGrit
+8205783                           # BackOnFeet
+8205782                           # RisesAgain
+8206076                           # WhatFightingSpirit
+8206077                           # BackInAction
+8206134                           # BattleNotOverDontDespair - "Alas, the battle isn’t over yet, but don’t despair Champion!"
+8206133                           # ItsAliveLindwurm - "It’s alive! It’s the birth of a new Lindwurm!"
+8206136                           # ContinuesToMultiply - "The Lindwurm continues to multiply! We’ve gone well beyond mortal limits now!"
+8206128                           # SomethingRevolting
+
+[AllyLimitBreakEvent]   # Limit Break - me or party (line 21/22, LB names / PvP LB ids) - NPCAnnouncer LIMIT_BREAK_LIST lines
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyBurstedEvent]   # Bursted by enemies (line 21/22)
+8205341                           # ViciousBlow
+8205342                           # FeltThatOneStillStanding
+8205772                           # StruckSquare
+8205773                           # Oof
+8205775                           # MustHaveHurtNotOut
+8205774                           # CouldntAvoid
+8205387                           # BattleElectrifying
+8205814                           # BrutalBlow
+8205348                           # StillInIt
+8206066                           # OofMustHaveHurt
+8206067                           # NotFastEnough
+8206068                           # CantBeCareless
+8206069                           # DirectHitStillStanding
+8206103                           # HoldingTheirOwn
+8205824                           # NeitherSideHoldingBack
+8291289                           # MjDontStandAChance - "Mmm, letting them think they stand a chance. I like it."
+8291291                           # MjStillInItGentle - "Our challenger is still in it! But for how long?"
+8291292                           # MjStillStandingGentle - "Ooh even I felt that one, but our challenger is still standing."
+8206085                           # RainOfDeath
+8206091                           # SuchScorn
+8206145                           # HardPressed - "A relentless assault! The Champion is hard-pressed!"
+8206147                           # StayStrong - "There’s so many of them! Stay strong, I beg you!"
+8206146                           # FeverPitch - "The battle has reached a fever pitch, but the Champion still stands!"
+
+[AllyHitByLimitBreakEvent]   # Hit by a Limit Break (line 21/22)
+8205341                           # ViciousBlow
+8205342                           # FeltThatOneStillStanding
+8205772                           # StruckSquare
+8205773                           # Oof
+8205775                           # MustHaveHurtNotOut
+8205774                           # CouldntAvoid
+8205387                           # BattleElectrifying
+8205814                           # BrutalBlow
+8205348                           # StillInIt
+8206066                           # OofMustHaveHurt
+8206067                           # NotFastEnough
+8206068                           # CantBeCareless
+8206069                           # DirectHitStillStanding
+8206103                           # HoldingTheirOwn
+8205824                           # NeitherSideHoldingBack
+8291289                           # MjDontStandAChance - "Mmm, letting them think they stand a chance. I like it."
+8291291                           # MjStillInItGentle - "Our challenger is still in it! But for how long?"
+8291292                           # MjStillStandingGentle - "Ooh even I felt that one, but our challenger is still standing."
+8206145                           # HardPressed - "A relentless assault! The Champion is hard-pressed!"
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8206146                           # FeverPitch - "The battle has reached a fever pitch, but the Champion still stands!"
+
+[AllyHitEnemyHardEvent]   # Hit an enemy hard / burst skill (line 21/22)
+8205772                           # StruckSquare
+8205368                           # WhatAClash
+8205387                           # BattleElectrifying
+8205341                           # ViciousBlow
+8206085                           # RainOfDeath
+8206146                           # FeverPitch - "The battle has reached a fever pitch, but the Champion still stands!"
+
+[AllyHitUnderGuardEvent]   # Hit while under Guard (line 21/22 + line 26/30 Guard)
+8205777                           # ClearlyAnticipated
+8205342                           # FeltThatOneStillStanding
+8205344                           # SawThroughIt
+8205351                           # IroncladDefense
+8205368                           # WhatAClash
+8206069                           # DirectHitStillStanding
+8206067                           # NotFastEnough
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8291292                           # MjStillStandingGentle - "Ooh even I felt that one, but our challenger is still standing."
+
+[AllyMitUsedEvent]   # Mitigation used (line 21/22)
+8205351                           # IroncladDefense
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8291289                           # MjDontStandAChance - "Mmm, letting them think they stand a chance. I like it."
+
+[AllyPulledByDrkEvent]   # Pulled by Dark Knight Salted Earth (line 21/22)
+8205794                           # SuckedIn
+8205815                           # ThrillingBattle
+8205793                           # Quicksand
+8291279                           # MjRivalVying - "Whats this? A rival vying for victory?"
+
+[EnemyMissedCcEvent]   # Cleansing & dodging CC (line 21/22)
+8205343                           # BeautifullyDodged
+8205344                           # SawThroughIt
+8205776                           # EffortlesslyDodged
+8205777                           # ClearlyAnticipated
+8205778                           # StylishEvasion
+8205779                           # AvoidedWithEase
+8205813                           # DodgedEverything
+8206070                           # ImpressiveFootwork
+8206071                           # DancingAwayUnharmed
+8206072                           # AnotherAttackEvaded
+8206073                           # SlippedBeyondReach
+
+[EnemyHitCcEvent]   # Enemy applied CC (line 26)
+8205773                           # Oof
+8205774                           # CouldntAvoid
+8206145                           # HardPressed - "A relentless assault! The Champion is hard-pressed!"
+
+[VulnStackDDEvent]   # Vuln stack / Damage Down (line 26)
+8205341                           # ViciousBlow
+8205342                           # FeltThatOneStillStanding
+8205772                           # StruckSquare
+8205773                           # Oof
+8205774                           # CouldntAvoid
+8205775                           # MustHaveHurtNotOut
+8206066                           # OofMustHaveHurt
+8206067                           # NotFastEnough
+8206069                           # DirectHitStillStanding
+8291285                           # MjPainfulToWatch - "Oh the horror! It was too painful to watch."
+
+[MaxBattleFeverEvent]   # Battle High V / Flying High (line 26)
+8205349                           # WhatPower
+8206085                           # RainOfDeath
+8205808                           # RoofCavedSuchDevastation
+
+[AllyVprLBEvent]   # World Swallower (line 21/22, action 39190)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+8206112                           # EitherSide
+8206128                           # SomethingRevolting
+
+[AllyPldLBEvent]   # Phalanx (line 21/22, action 29069)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyMchLBEvent]   # Marksman's Spite (line 21/22, action 29415)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyBlmLBEvent]   # Soul Resonance (line 21/22, action 29662)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyMnkLbEvent]   # Meteodrive (line 21/22, action 29485)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllySchLbEvent]   # Seraphism (line 21/22, action 41502)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyRprLBEvent]   # Tenebrae Lemurum (line 21/22, action 29553)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+8206112                           # EitherSide
+8206131                           # BadFeeling - "It’s pulsating… I’ve got a bad feeling about this!"
+8206132                           # Transforming - "It’s contorted…transforming!"
+8206133                           # ItsAliveLindwurm - "It’s alive! It’s the birth of a new Lindwurm!"
+
+[EnemyBiolysisEvent]   # Biolysis From Enemies (line 21/22, action 29233)
+8206127                           # StruckWithVenon
+8206141                           # MutationCorrupting - "The mutation is…corrupting the champion! Let’s hope they keep it together!"
+
+[AllyDncLBEvent]   # Contradance (line 21/22, action 29432)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+
+[AllyFlarethrowerEvent]   # Flarethrower (Rival Wings) (line 21/22, action 9978)
+8205810                           # StartedFire
+
+[EnemyFlarethrowerEvent]   # Enemy Flarethrower (Rival Wings) (line 21/22, action 9978)
+8205810                           # StartedFire
+
+[EnemyDncLBEvent]   # Enemy Contradance (line 21/22, action 29432)
+8205365                           # ResistTheIrresistible
+8205786                           # InvitationToDance
+
+[AllyFireEvent]   # Rising Phoenix/Flare Star/Scorch (line 21/22, action 29481,41480,41491)
+8205810                           # StartedFire
+
+[AllyPullEvent]   # Blota (line 21/22, action 29081)
+8205377                           # ChainDeathmatch
+
+[AllyCommunioEvent]   # Communio (line 21/22, action 29554)
+8205812                           # PunishingAttackFusion
+
+[AllyAstLbEvent]   # Celestial River (line 21/22, action 29255)
+8205349                           # WhatPower
+8205350                           # PotentMagicks
+8205368                           # WhatAClash
+8205815                           # ThrillingBattle
+8205824                           # NeitherSideHoldingBack
+8205387                           # BattleElectrifying
+8291277                           # MjGameChanger - "This could be a real game changer."
+8291276                           # MjBoldMove - "A bold move from our challenger, but will it pay off?"
+8291280                           # MjHeatingUp - "Things are really heating up. I can scarcely look away."
+8206105                           # AbsoluteBrutality
+8206106                           # SuchFerocity
+8206142                           # SomethingsComing - "Something’s coming! Stay on your toes!"
+8205374                           # UnusedBombarianPress - "It's the Bombarian press!"
+8205801                           # ChimericalFoe
+8205812                           # PunishingAttackFusion
+8206117                           # CruelCoil
+8205795                           # River
+
+# ============================================================================
+# UNUSED - not played by any event (kept here so you can move them under an event)
+# ============================================================================
+# --- tagged with pronouns or a boss name (left out on the owner's pick 5C)
+# vo_voiceman_07010_000010_m      # IntroBc  [Black Cat]
+# vo_voiceman_07010_000050_m      # IntroBb  [Brute Bomber]
+# vo_voiceman_07010_000040_m      # IntroHbl  [Honey B. Lovely]
+# vo_voiceman_07010_000060_m      # IntroWt  [Wicked Thunder]
+# vo_voiceman_07210_000010_m      # IntroDg  [Dancing Green]
+# vo_voiceman_07210_000020_m      # IntroSr  [Sugar Riot]
+# vo_voiceman_07210_000030_m      # IntroBa  [Brute Abominator]
+# vo_voiceman_07210_000040_m      # IntroHb  [Howling Blade]
+# vo_voiceman_07410_000010_m      # IntroVf  [Vamp Fatale]
+# vo_voiceman_07410_000020_m      # IntroDbRh  [Deep Blue & Red Hot]
+# vo_voiceman_07410_000050_m      # IntroTt  [The Tyrant]
+# vo_voiceman_07410_000080_m      # IntroLw  [The President]
+# 8205353                         # FirstOpponent  [Black Cat]
+# 8205354                         # FelineFerocity  [Black Cat]
+# 8205355                         # LitheAndLethal  [Black Cat]
+# 8205358                         # NineLives  [Black Cat]
+# 8205360                         # FeralOnslaught  [Black Cat]
+# 8205361                         # HoneyBShowBegun  [Honey B. Lovely]
+# 8205363                         # SavorSting  [Honey B. Lovely]
+# 8205367                         # ChangedRoutine  [Honey B. Lovely]
+# 8205362                         # VenomStrikeFem  [Feminine Pronouns]
+# 8205364                         # FeelingLoveFem  [Feminine Pronouns]
+# 8205366                         # HerCharmsNotDeniedFem  [Feminine Pronouns]
+# 8205369                         # BBMuscled  [Brute Bomber]
+# 8205371                         # BBEmbiggening  [Brute Bomber]
+# 8205375                         # KaboomBBSpecial  [Brute Bomber]
+# 8205378                         # BBDesprate  [Brute Bomber]
+# 8205370                         # AssaultedRefMasc  [Masculine Pronouns]
+# 8205379                         # WTReturned  [Wicked Thunder]
+# 8205383                         # SomethingGrowingFem  [Feminine Pronouns]
+# 8205385                         # GatheringAetherFem  [Feminine Pronouns]
+# 8205386                         # ConvertAetherFem  [Feminine Pronouns]
+# 8205380                         # MassiveCannonFem  [Feminine Pronouns]
+# 8205381                         # GrownWingsFem  [Feminine Pronouns]
+# 8205384                         # UnleashedANewFeralSoul  [Feminine Pronouns]
+# 8205382                         # DischargeAether  [Wicked Thunder]
+# 8205785                         # DGSteps  [Dancing Green]
+# 8205787                         # DGFeverTakenHold  [Dancing Green]
+# 8205788                         # DGFeverPich  [Dancing Green]
+# 8205789                         # SRGallery  [Sugar Riot]
+# 8205790                         # SRBringsWorkToLife  [Sugar Riot]
+# 8205800                         # BAMeansBusiness  [Brute Abominator]
+# 8205802                         # FeralPowersWeapon  [Masculine Pronouns]
+# 8205806                         # BAHanging  [Brute Abominator]
+# 8205811                         # BBLariat  [Brute Abominator]
+# 8205805                         # SentRivalFlyingMasc  [Masculine Pronouns]
+# 8205807                         # BoundingFromWallToWallMasc  [Masculine Pronouns]
+# 8205816                         # WolfLair  [Howling Blade]
+# 8205817                         # SuchSpeedMasc  [Masculine Pronouns]
+# 8205819                         # ColossusSwordMasc  [Masculine Pronouns]
+# 8205820                         # SomethingsAmissMasc  [Masculine Pronouns]
+# 8205823                         # DestroyedIsle  [Masculine Pronouns]
+# 8206078                         # VFFeastEyes  [Vamp Fatale]
+# 8206080                         # VFWickedWeapon  [Vamp Fatale]
+# 8206081                         # NowhereLeft  [Vamp Fatale]
+# 8206082                         # DrainingAudienceFem  [Feminine Pronouns]
+# 8206083                         # VFUnleashedAether  [Vamp Fatale]
+# 8206086                         # DrainingCrowd  [Feminine Pronouns]
+# 8206087                         # EvenMoreAether  [Feminine Pronouns]
+# 8206088                         # LightheadedFem  [Vamp Fatale]
+# 8206089                         # SiphonedAether  [Feminine Pronouns]
+# 8206090                         # TagTeam  [Deep Blue & Red Hot]
+# 8206092                         # FearsomeFlamesMasc  [Masculine Pronouns]
+# 8206094                         # DBTaggingIn  [Deep Blue & Red Hot]
+# 8206096                         # BothBrosEntered  [Deep Blue & Red Hot]
+# 8206097                         # DoubleTrouble  [Deep Blue & Red Hot]
+# 8206098                         # Fusion  [Deep Blue & Red Hot]
+# 8206099                         # HoldingNothingBack  [Deep Blue & Red Hot]
+# 8206102                         # TyrannyTimeMasc  [The Tyrant]
+# 8206104                         # AllTheseWeaponsMasc  [Masculine Pronouns]
+# 8206107                         # TTAlteredFormMasc  [The Tyrant]
+# 8206108                         # UnleashedFullMightMasc  [Masculine Pronouns]
+# 8206109                         # SplitRingHalfMasc  [Masculine Pronouns]
+# 8206110                         # ThrownRingMasc  [Masculine Pronouns]
+# 8206114                         # ArmLifeOwnMasc  [The President]
+# 8206115                         # ArmSlitheringOutDisgustingMasc  [Masculine Pronouns]
+# 8206116                         # LWScatteredGore  [The President]
+# 8206119                         # RoundRingMasc  [Masculine Pronouns]
+# 8206122                         # LWCompletelyHealed  [The President]
+# 8206123                         # LWOutOfControl  [The President]
+# 8206124                         # PowerRunAmokMasc  [Masculine Pronouns]
+# 8206125                         # RegenCapacityMasc  [Masculine Pronouns]
+# 8205372                         # UnusedNoRespectMasc - "This man has absolutely no respect for the rules!"  [Masculine Pronouns]
+# 8205373                         # UnusedUpOnThePost - "He's up on the post! You know what that means."  [Masculine Pronouns]
+# 8205359                         # UnusedOhMercyFem - "Oh mercy is she doing what I think she's doing?"  [Feminine Pronouns]
+# 8206143                         # WarpedFabric - "Woah! What is this place? Did the Lindwurm warp the very fabric of space and time?"  [The President]
+
+# --- event AllyZoneOutEvent - cannot be seen in ACT log lines
+# 8205352                         # Fallen
+
+# --- event EnteredMechEvent - cannot be seen in ACT log lines
+# 8205818                         # ColossalThing
+
+# --- event MatchStormyWeatherEvent - cannot be seen in ACT log lines
+# 8205797                         # StormParasols
+# 8205796                         # Thunderstorm
+
+# --- not used by any NPCAnnouncer event
+# vo_voiceman_07010_000080_m      # VictoryWt
+# vo_voiceman_07410_000090_m      # PresDefeated
+# 8205356                         # MyRing
+# 8205357                         # RepairRing
+# 8205376                         # FuseField
+# 8205798                         # Lava
+# 8205791                         # RingBecomeDesert
+# 8205792                         # StormOfNeedles
+# 8205799                         # TransformativePiece
+# 8205803                         # FiendishFlora
+# 8205804                         # CamerasPetrified
+# 8205821                         # RingDestroyedFallen
+# 8205822                         # MovedToFloatingDeathtraps
+# 8206079                         # FallPreyCruelMistress
+# 8206084                         # SpectacleResumes
+# 8206093                         # FlamesSpreading
+# 8206095                         # EnormousWave
+# 8206101                         # TTThrone
+# 8206111                         # RingRestored
+# 8206113                         # The PresidentMustPay
+# 8206120                         # RingPieces
+# 8206121                         # GoreLatched
+# 8206126                         # UnusedBackTail - "Yes! You've got the serpent on the back tail! Press the advantage and finish this!"
+# 8291278                         # MjChallengerRecover - "How will the challenger recover from this I wonder?"
+# 8291281                         # MjHandDecided - "There it is. The hand is decided."
+# 8291284                         # MjOurTile - "That should have been our tile, the scoundrel."
+# 8291294                         # MjTitanOfTable - "The titan of the table, tactician of the tiles! Brilliantly Played."
+# 8291296                         # MjReportingLive - "This was metem, reporting live from the Mahjong table. Thank you and good night."
+# 8206130                         # LindwurmsHeart - "Huh? Is it? The Lindwurm’s heart!?"
+# 8206135                         # CreatingMore - "The Lindwurm is creating more of itself!"
+# 8206137                         # CuriousProps - "Some curious props have appeared… What would they possibly be?"
+# 8206138                         # TakenOnChampionForm - "Egads! They’ve taken on the Champion’s form! This bodes ill!"
+# 8206139                         # DejaVu - "Ah-I’ve got a serious case of deja vu here."
+# 8206140                         # RingRendInTwo - "What destructiveness! The ring has been rend in two!"
+# 8206144                         # AnotherDimension - "Is this another dimension? I must confess, I am utterly bewildered!"
+# 8206148                         # NotSureIUnderstand - "I’m not sure I understand what’s going on anymore, folks!"
+# 8206149                         # LeftRealmOfLogic - "We appear to have completely left the realm of logic behind!"
+# 8206150                         # DefiesComprehension - "Something that defies all comprehension is unfolding before our very eyes!"
+

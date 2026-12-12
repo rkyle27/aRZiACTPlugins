@@ -22,7 +22,7 @@ using Advanced_Combat_Tracker;
 
 [assembly: AssemblyTitle("UCoB TTS")]
 [assembly: AssemblyDescription("Speech-only UCoB callouts with first names, one at a time")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
 
 namespace UCoBTTS
 {
@@ -75,7 +75,7 @@ namespace UCoBTTS
         // (12/07) owner: "Can you make it so version updates depends on impact of the change? I wanna see what version actually im using
         // versus latest build." -> "A." (no label).  3rd number = fixes / small adjustments, 2nd = big updates, 1st = only when the owner
         // says (Claude ACT\RULES.md).  The tab shows this running version and the one written in the .cs file in the Plugins folder.
-        const string PluginVersion = "1.0.2";      // (12/07 09:37) the Nael fire calls + the phase 3 Liquid Hell fix
+        const string PluginVersion = "1.0.3";      // (12/12) IsSpeaking for the Announcer plugin
         string pluginPath = "";
         string fileVersion = "";
         DateTime fileVersionAt = DateTime.MinValue;
@@ -113,6 +113,9 @@ namespace UCoBTTS
         AutoResetEvent speakSignal = new AutoResetEvent(false);
         Thread speaker;
         volatile bool running;
+        // (12/12) owner "4A": the Announcer plugin waits while this is true (a callout is being spoken or waiting to be spoken)
+        static volatile bool speakingNow;
+        public static bool IsSpeaking { get { return speakingNow; } }
         List<string> saidLog = new List<string>();
 
         // log sources
@@ -1517,6 +1520,7 @@ namespace UCoBTTS
             lock (speakGate)
             {
                 speakQueue.Enqueue(spoken);
+                speakingNow = true;
                 saidLog.Insert(0, DateTime.Now.ToString("HH:mm:ss") + "  " + spoken);
                 if (saidLog.Count > 200) saidLog.RemoveAt(saidLog.Count - 1);
             }
@@ -1552,7 +1556,7 @@ namespace UCoBTTS
             while (running)
             {
                 string text = null;
-                lock (speakGate) { if (speakQueue.Count > 0) text = speakQueue.Dequeue(); }
+                lock (speakGate) { if (speakQueue.Count > 0) text = speakQueue.Dequeue(); else speakingNow = false; }
                 if (text == null) { speakSignal.WaitOne(500); continue; }
                 DateTime start = DateTime.Now;
                 try { ActGlobals.oFormActMain.TTS(text); } catch { }
@@ -1561,6 +1565,7 @@ namespace UCoBTTS
                 double wait = need - used;
                 if (wait > 0) Thread.Sleep((int)(wait * 1000));
             }
+            speakingNow = false;
         }
 
         static int Letters(string s)
