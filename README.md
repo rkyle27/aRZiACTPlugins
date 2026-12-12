@@ -41,7 +41,7 @@ The skill list (`PartyCooldowns_Skills.txt`) has one skill per line; the top of 
    - [Announcer.cs](https://raw.githubusercontent.com/rkyle27/aRZiACTPlugins/main/Announcer/Announcer.cs)
    - [Announcer_Lines.txt](https://raw.githubusercontent.com/rkyle27/aRZiACTPlugins/main/Announcer/Announcer_Lines.txt)
    - [README.md](https://raw.githubusercontent.com/rkyle27/aRZiACTPlugins/main/Announcer/README.md)
-2. The voice files are **not** in this repository (they are Square Enix game audio). Put them in `Sounds\en` and `Sounds\ja` next to `Announcer.cs` as `.wav` files; the file names are listed in `Announcer_Lines.txt`. See the plugin's [README](Announcer/README.md).
+2. Download the [Sounds](Announcer/Sounds) folder (`en` and `ja`, 450 `.wav` files) and put it next to `Announcer.cs`, so you have `Sounds\en` and `Sounds\ja`. See the plugin's [README](Announcer/README.md).
 3. In ACT: **Plugins** tab → **Browse…** → pick `Announcer.cs` → **Add/Enable Plugin**.
 
 ## Privacy
