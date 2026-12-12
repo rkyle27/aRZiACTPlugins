@@ -29,7 +29,7 @@ using Advanced_Combat_Tracker;
 
 [assembly: AssemblyTitle("Announcer")]
 [assembly: AssemblyDescription("Metem announcer lines on duty and PvP events, one at a time")]
-[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
 
 namespace Announcer
 {
@@ -38,7 +38,7 @@ namespace Announcer
         // ------------------------------------------------------------------
         //  Version (same rules as UCoB TTS / Party Cooldowns - Claude ACT\RULES.md)
         // ------------------------------------------------------------------
-        const string PluginVersion = "1.0.2";      // (12/12 20:25) Volume setting removed (it did not work); the sound files are 25% volume instead
+        const string PluginVersion = "1.0.3";      // (12/12 23:42) "UCoB TTS speaking" no longer shown on the tab (still checked before each line)
         string pluginPath = "";
         string fileVersion = "";
         DateTime fileVersionAt = DateTime.MinValue;
@@ -406,7 +406,6 @@ namespace Announcer
                 lblState.Text = "FFXIV plugin: " + (ffxivEvent != null ? "connected" : "waiting for it to load") +
                                 "   |   Zone: " + (zn.Length > 0 ? zn : "?") + (pvp ? " (PvP)" : "") +
                                 "   |   Duty started: " + (started ? "yes" : "no") +
-                                "   |   UCoB TTS speaking: " + (UcobSpeaking() ? "yes" : "no") +
                                 "   |   Player: " + st;
                 List<string> copy;
                 lock (gate) { copy = new List<string>(playedLog); }
