@@ -22,6 +22,7 @@ The sounds go through ACT's "play sound", so Discord Triggers sends them to Disc
 
 ## The tab
 - **Announcer on** - the switch. **Language** - English / Japanese (which `Sounds` folder is used).
+- **Volume** (50 %) - how loud the lines play.
 - **Cooldown** (15) - after a line, events are ignored for this many seconds + the line's length.
 - **Chance** (70 %) - how often an event gets a line.
 - **Last events** (3) - an event among the last 3 events that got a line is skipped.
